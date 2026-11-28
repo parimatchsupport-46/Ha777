@@ -1,0 +1,31 @@
+rules_version = '2';
+
+/* =========================================================
+   HA777 — Firestore Security Rules
+
+   complaints:
+     - Koi bhi (portal user) complaint CREATE kar sakta hai (form submit)
+     - Sirf logged-in admin READ / UPDATE / DELETE kar sakta hai
+   ========================================================= */
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /complaints/{complaintId} {
+
+      // Portal se naya complaint submit
+      allow create: if request.resource.data.keys().hasAll(['type', 'name', 'email'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.name.size() < 120
+                    && request.resource.data.type in ['Deposit', 'Withdrawal', 'Account', 'Other']
+                    && request.resource.data.status in ['Pending', 'Processing', 'Failed', 'Success'];
+
+      // Admin panel (logged in) — padhna
+      allow read: if request.auth != null;
+
+      // Admin panel — status update / delete
+      allow update, delete: if request.auth != null;
+    }
+  }
+}

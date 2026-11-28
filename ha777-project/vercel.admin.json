@@ -1,4 +1,0 @@
-{
-  "buildCommand": "npm run build:admin",
-  "outputDirectory": "dist-admin"
-}

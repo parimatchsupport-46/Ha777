@@ -1,5 +1,0 @@
-{
-  "buildCommand": "npm run build:portal",
-  "outputDirectory": "dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
-}
