@@ -1,6 +1,6 @@
 /* =========================================================
    HA777 — Admin Auth  |  auth.js
-   Firebase Auth (Email + Password)
+   Firebase Auth (Email + Password) via CDN SDK
    Ek baar login → browser me session save → auto login
    ========================================================= */
 
@@ -9,22 +9,16 @@ import {
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
-  setPersistence,
-  browserLocalPersistence,
-} from 'firebase/auth';
+} from 'https://www.gstatic.com/firebasejs/11.3.0/firebase-auth.js';
 
 export const LOGIN_PAGE = 'login.html';
 const SESSION_KEY = 'ha777AdminSession';
 
-/* ---------------- Guard ----------------
-   Har protected page ke top pe:
-   requireAuth(function (user) { ...init page... })
------------------------------------------ */
+/* ---------------- Guard ---------------- */
 export function requireAuth(onReady) {
-  // Firebase configured nahi hai → demo mode (bina login)
+  // Firebase configured nahi → demo mode (bina login)
   if (!isFirebaseConfigured || !auth) {
-    console.warn('[HA777] Firebase config missing — running in DEMO mode.');
-    var demo = getDemoSession();
+    var demo = getSession();
     if (demo) { onReady(demo); return; }
     window.location.replace(LOGIN_PAGE);
     return;
@@ -49,7 +43,7 @@ export function requireAuth(onReady) {
 /* ---------------- Login ---------------- */
 export async function loginAdmin(email, password, remember) {
   if (!isFirebaseConfigured || !auth) {
-    throw new Error('Firebase is not configured. Please add your Firebase details in the .env file.');
+    throw new Error('Firebase is not configured. Please check firebase/config.js');
   }
 
   if (remember) await enablePersistentLogin();
@@ -75,12 +69,12 @@ export async function logoutAdmin() {
   window.location.replace(LOGIN_PAGE);
 }
 
-/* ---------------- Session helpers ---------------- */
+/* ---------------- Session ---------------- */
 export function saveSession(session) {
   try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
 }
 
-export function getDemoSession() {
+export function getSession() {
   try {
     var raw = localStorage.getItem(SESSION_KEY);
     return raw ? JSON.parse(raw) : null;
@@ -91,7 +85,7 @@ export function clearSession() {
   try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
 }
 
-/* Error messages ko readable banata hai */
+/* ---------------- Error messages ---------------- */
 export function authErrorMessage(code) {
   var map = {
     'auth/invalid-email': 'Please enter a valid email address.',
@@ -101,6 +95,8 @@ export function authErrorMessage(code) {
     'auth/too-many-requests': 'Too many attempts. Please try again later.',
     'auth/network-request-failed': 'Network error. Please check your connection.',
     'auth/user-disabled': 'This admin account has been disabled.',
+    'auth/unauthorized-domain': 'This domain is not authorized in Firebase Authentication settings.',
+    'auth/operation-not-allowed': 'Email/Password sign-in is not enabled in Firebase.',
   };
   return map[code] || 'Login failed. Please try again.';
 }

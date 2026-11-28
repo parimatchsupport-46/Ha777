@@ -3,7 +3,7 @@
    ========================================================= */
 
 import { requireAuth, logoutAdmin } from './auth.js';
-import { HA777_DEMO_COMPLAINTS } from './data.js';
+import { subscribeComplaints } from './data.js';
 
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -28,7 +28,8 @@ function initDashboard(session) {
   var todayCount = document.getElementById('todayCount');
   var filterType = document.getElementById('filterType');
 
-  var data = HA777_DEMO_COMPLAINTS.slice();
+  var data = [];
+  var unsub = null;
 
   /* ---------------- helpers ---------------- */
   function esc(str) {
@@ -58,8 +59,13 @@ function initDashboard(session) {
   }
 
   /* ---------------- stats ---------------- */
-  if (totalCount) totalCount.textContent = data.length;
-  if (todayCount) todayCount.textContent = data.filter(function (c) { return isToday(c.date); }).length;
+  function renderStats() {
+    if (totalCount) totalCount.textContent = data.length;
+    if (todayCount) {
+      todayCount.textContent = data.filter(function (c) { return isToday(c.date); }).length;
+    }
+  }
+  renderStats();
 
   /* ---------------- table ---------------- */
   function render() {
@@ -103,7 +109,17 @@ function initDashboard(session) {
   }
 
   if (filterType) filterType.addEventListener('change', render);
-  render();
+
+  /* live data from Firestore (fallback: demo data) */
+  unsub = subscribeComplaints(function (list) {
+    data = list;
+    renderStats();
+    render();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    if (typeof unsub === 'function') unsub();
+  });
 
   bindLogout();
 

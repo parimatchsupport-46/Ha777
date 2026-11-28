@@ -4,9 +4,16 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "config": "node scripts/generate-config.mjs",
+    "dev": "npm run config && vite",
+    "dev:portal": "vite",
+    "dev:admin": "npm run config && vite --config vite.admin.config.js",
     "build": "vite build",
-    "preview": "vite preview"
+    "build:portal": "vite build",
+    "build:admin": "node scripts/build-admin.mjs",
+    "build:all": "npm run build:portal && npm run build:admin",
+    "preview": "vite preview",
+    "preview:admin": "vite preview --outDir dist-admin --port 4174"
   },
   "dependencies": {
     "firebase": "^11.3.0",

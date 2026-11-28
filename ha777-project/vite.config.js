@@ -12,12 +12,9 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     rollupOptions: {
+      // Portal (React) — admin panel ka apna alag build hai
       input: {
         portal: 'index.html',
-        admin: 'admin/index.html',
-        adminLogin: 'admin/login.html',
-        adminSettings: 'admin/settings.html',
-        adminDetail: 'admin/complaint-detail.html',
       },
     },
   },

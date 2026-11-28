@@ -54,3 +54,45 @@ npm run dev
 ```bash
 npm run build     # → dist/
 ```
+
+## Do alag deployments (Portal + Admin)
+
+Dono ke apne-alag build hain, taaki admin ko alag URL par deploy kar sakein.
+
+```bash
+npm install
+
+# 1) Support Portal (React)  → http://localhost:5173/
+npm run dev
+
+# 2) Admin Panel (HTML)      → http://localhost:5186/login.html
+npm run dev:admin
+```
+
+### Production builds
+
+```bash
+npm run build:portal   # → dist/         (portal)
+npm run build:admin    # → dist-admin/   (admin)
+npm run build:all      # dono ek saath
+```
+
+### Deploy
+
+| Kis cheez ka | Build command | Publish dir |
+|---|---|---|
+| Portal | `npm run build:portal` | `dist` |
+| Admin  | `npm run build:admin`  | `dist-admin` |
+
+- `netlify.toml` — portal ke liye SPA redirects ke saath
+- `vercel.json` — portal
+- `vercel.admin.json` — admin (alag project banate waqt ye config use karein)
+- Admin build me `base: './'` hai → kisi bhi domain ya sub-folder (`/admin/`) par chalega
+
+### Admin deploy ke baad (Firebase)
+
+Admin alag domain par hoga, isliye Firebase Console me:
+
+1. **Authentication → Settings → Authorized domains** → admin ka domain add karein
+2. **Authentication → Sign-in method** → Email/Password enable
+3. **Authentication → Users** → admin email + password add karein

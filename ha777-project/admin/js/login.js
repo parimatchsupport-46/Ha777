@@ -3,7 +3,7 @@
    ========================================================= */
 
 import { auth, isFirebaseConfigured, enablePersistentLogin } from '../firebase/config.js';
-import { onAuthStateChanged } from 'firebase/auth';
+import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.3.0/firebase-auth.js';
 import { loginAdmin, authErrorMessage } from './auth.js';
 
 var form     = document.getElementById('loginForm');

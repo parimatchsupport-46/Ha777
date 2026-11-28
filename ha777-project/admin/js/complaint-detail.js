@@ -3,7 +3,7 @@
    ========================================================= */
 
 import { requireAuth } from './auth.js';
-import { HA777_DEMO_COMPLAINTS } from './data.js';
+import { fetchComplaint, updateComplaintStatus } from './data.js';
 
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 
-function initDetail(session) {
+async function initDetail(session) {
 
   var userEl = document.getElementById("adminUser");
   if (userEl && session && session.email) userEl.textContent = session.email;
@@ -23,8 +23,7 @@ function initDetail(session) {
   var params = new URLSearchParams(window.location.search);
   var id = params.get('id');
 
-  var data = HA777_DEMO_COMPLAINTS;
-  var complaint = data.filter(function (c) { return String(c.id) === String(id); })[0];
+  var complaint = await fetchComplaint(id);
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -101,19 +100,29 @@ function initDetail(session) {
 
   select.value = complaint.status;
 
-  saveBtn.addEventListener('click', function () {
+  saveBtn.addEventListener('click', async function () {
     var newStatus = select.value;
-    complaint.status = newStatus;
 
-    pill.textContent = newStatus;
-    pill.className = 'status-pill ' + statusClass(newStatus);
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving...';
 
-    saveBtn.textContent = 'Status Saved ✓';
-    saveBtn.classList.add('saved');
+    try {
+      await updateComplaintStatus(complaint, newStatus);
+
+      pill.textContent = newStatus;
+      pill.className = 'status-pill ' + statusClass(newStatus);
+
+      saveBtn.textContent = 'Status Saved ✓';
+      saveBtn.classList.add('saved');
+    } catch (err) {
+      console.warn('[HA777] Status update failed:', err);
+      saveBtn.textContent = 'Update failed — retry';
+    }
 
     setTimeout(function () {
       saveBtn.textContent = 'Save Status';
       saveBtn.classList.remove('saved');
+      saveBtn.disabled = false;
     }, 1800);
   });
 

@@ -94,8 +94,8 @@ export default function ComplaintForm({
     setLoading(true);
 
     // 3 second loading animation
-    setTimeout(() => {
-      addComplaint({
+    setTimeout(async () => {
+      await addComplaint({
         type,
         name: form.userName.trim(),
         mobile: form.mobile.trim(),
