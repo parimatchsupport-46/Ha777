@@ -29,7 +29,7 @@ function formatDate(iso) {
 
 export default function ComplaintDetail() {
   const { id } = useParams();
-  const { getComplaint, updateStatus, complaints } = useAdminComplaints();
+  const { getComplaint, updateStatus, complaints, loading, error } = useAdminComplaints();
 
   const [status, setStatus] = useState('');
   const [saving, setSaving] = useState(false);
@@ -53,7 +53,11 @@ export default function ComplaintDetail() {
       setTimeout(() => setSaved(false), 1800);
     } catch (err) {
       console.warn(err);
-      setLoadError('Status update failed — Firestore permissions check karein.');
+      setLoadError(
+        err && err.code === 'permission-denied'
+          ? 'Status update failed — Firestore rules me admin ko update access dena hoga.'
+          : 'Status update failed — please try again.'
+      );
     } finally {
       setSaving(false);
     }
@@ -67,7 +71,7 @@ export default function ComplaintDetail() {
         <div className="detail-card">
           <div className="detail-card-body" style={{ padding: '30px 20px' }}>
             <p style={{ fontSize: 14.5, color: '#66786c' }}>
-              {complaints.length === 0 ? 'Loading complaint…' : 'Complaint not found.'}
+              {loading ? 'Loading complaint…' : error ? error : 'Complaint not found.'}
             </p>
           </div>
         </div>

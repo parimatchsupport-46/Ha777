@@ -883,3 +883,9 @@ body { min-width: 1180px; }
 
 /* login page full-screen wrapper */
 #root:has(.login-body) { min-height: 100vh; }
+
+.demo-note.error-note {
+  color: #c0392b;
+  background: #fff0ee;
+  border-top-color: #f3cfcb;
+}

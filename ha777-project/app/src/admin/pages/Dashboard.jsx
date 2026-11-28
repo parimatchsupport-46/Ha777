@@ -40,7 +40,7 @@ function formatDate(iso) {
 }
 
 export default function Dashboard() {
-  const { complaints, source } = useAdminComplaints();
+  const { complaints, loading, error } = useAdminComplaints();
   const [filter, setFilter] = useState('');
 
   const todayCount = useMemo(
@@ -133,15 +133,13 @@ export default function Dashboard() {
 
           {rows.length === 0 && (
             <div className="table-empty" style={{ display: 'block' }}>
-              <p>No complaints found.</p>
+              <p>{loading ? 'Loading complaints…' : 'No complaints found.'}</p>
             </div>
           )}
         </div>
 
-        {source === 'demo' && (
-          <div className="demo-note">
-            Demo data dikh raha hai — Firestore rules publish karke / login karke real data aayega.
-          </div>
+        {error && (
+          <div className="demo-note error-note">{error}</div>
         )}
       </section>
     </>
