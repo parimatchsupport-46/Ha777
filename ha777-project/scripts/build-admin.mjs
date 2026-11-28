@@ -1,35 +1,26 @@
 /* =========================================================
    HA777 — Admin Build
-   admin/  →  dist-admin/   (files as-is copy hoti hain)
+   vite build (vite.admin.config.js)  →  dist-admin/
+   admin.html  →  index.html  (static host ke root ke liye)
 
-   Admin panel me native ES modules + CDN Firebase use hota hai,
-   isliye kisi bundler ki zaroorat nahi — jo files hain wahi
-   deploy hoti hain. Ye script .env se config.js bhi generate
-   karti hai.
-
-   Run:  npm run build:admin
+   Run: npm run build:admin
    ========================================================= */
 
-import { cpSync, rmSync, mkdirSync, existsSync } from 'node:fs';
+import { renameSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const src = resolve(root, 'admin');
-const out = resolve(root, 'dist-admin');
 
-// 1) .env → admin/firebase/config.js
-console.log('→ Generating Firebase config from .env …');
-execSync('node scripts/generate-config.mjs', { cwd: root, stdio: 'inherit' });
+execSync('npx vite build --config vite.admin.config.js', { cwd: root, stdio: 'inherit' });
 
-// 2) clean output
-if (existsSync(out)) rmSync(out, { recursive: true, force: true });
-mkdirSync(out, { recursive: true });
+const from = resolve(root, 'dist-admin/admin.html');
+const to = resolve(root, 'dist-admin/index.html');
 
-// 3) copy
-cpSync(src, out, { recursive: true });
+if (existsSync(from)) {
+  renameSync(from, to);
+  console.log('✓ dist-admin/admin.html → dist-admin/index.html');
+}
 
-console.log('✓ dist-admin/ ready — upload this folder to your admin domain');
-console.log('  Files:');
-cpSync; // noop
+console.log('✓ dist-admin/ ready — is folder ko admin domain par upload karein');

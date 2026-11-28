@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "config": "node scripts/generate-config.mjs",
-    "dev": "npm run config && vite",
+    "dev": "vite",
     "dev:portal": "vite",
-    "dev:admin": "npm run config && vite --config vite.admin.config.js",
+    "dev:admin": "vite --config vite.admin.config.js",
     "build": "vite build",
     "build:portal": "vite build",
     "build:admin": "node scripts/build-admin.mjs",
@@ -23,6 +23,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^5.2.0",
+    "playwright": "^1.65.1",
     "vite": "^7.3.8"
   }
 }

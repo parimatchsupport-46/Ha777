@@ -1,27 +1,30 @@
 import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { resolve } from 'path';
 
 /* =========================================================
-   Admin Panel — standalone build
-   Ye build sirf admin panel ka hota hai (dist-admin/)
-   Alaag URL par deploy karne ke liye.
+   Admin Panel — React (standalone build)
+   Alag URL par deploy karne ke liye.
+   Build:  npm run build:admin  →  dist-admin/
+   Dev:    npm run dev:admin    →  http://localhost:5186/
    ========================================================= */
 
 export default defineConfig({
-  root: 'admin',
-  base: './',                 // kisi bhi sub-folder / domain par kaam karega
-  publicDir: false,
+  plugins: [react()],
+  base: './',                 // kisi bhi domain / sub-folder par chalega
+  build: {
+    outDir: 'dist-admin',
+    emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        admin: resolve(__dirname, 'admin.html'),
+      },
+    },
+  },
   server: {
     host: '0.0.0.0',
     port: 5186,
     strictPort: false,
     allowedHosts: true,
-  },
-  build: {
-    outDir: '../dist-admin',
-    emptyOutDir: true,
-    // No bundling needed: admin uses native ES modules + CDN Firebase.
-    // Files are copied as-is → works on any static host.
-    assetsDir: 'assets',
-    copyPublicDir: false,
   },
 });

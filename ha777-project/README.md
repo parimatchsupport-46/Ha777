@@ -1,23 +1,26 @@
 # HA777 — Support Portal + Admin Panel
 
-## Structure
+## Structure (dono React)
 
 ```
-index.html              → React app entry (support portal)
-app/                    → React source (portal)
-  src/main.jsx
-  src/App.jsx
-  src/components/       → Layout, SideMenu, Accordion, ComplaintForm, Icons
-  src/pages/            → Home, About, AllComplaints, Deposit/Withdrawal/Account
-  src/context/          → ComplaintsContext (localStorage)
-  src/styles/index.css
-  src/data/faq.js
-admin/                  → Admin panel (plain HTML, NOT React)
-  login.html  index.html  settings.html  complaint-detail.html
-  css/admin.css
-  js/ (auth.js, login.js, admin.js, complaint-detail.js, settings.js, data.js)
+index.html              → Portal entry
+admin.html              → Admin entry (alag deploy ke liye)
+app/src/                → Portal (React)
+  main.jsx  App.jsx
+  components/           → Layout, SideMenu, Accordion, ComplaintForm, Icons
+  pages/                → Home, About, AllComplaints, Deposit/Withdrawal/Account
+  context/              → ComplaintsContext (Firestore)
   firebase/config.js
+  styles/index.css
+app/src/admin/          → Admin panel (React)
+  main.jsx  AdminApp.jsx
+  components/AdminLayout.jsx
+  pages/                → Login, Dashboard, ComplaintDetail, Settings
+  context/              → AdminAuthContext, AdminComplaintsContext
+  firebase.js
+  styles/admin.css
 .env.example            → Firebase config template
+firestore.rules         → Firestore security rules
 ```
 
 ## Setup
@@ -29,7 +32,7 @@ npm run dev
 ```
 
 - Support Portal → `http://localhost:5173/`
-- Admin Panel   → `http://localhost:5173/admin/login.html`
+- Admin Panel   → `http://localhost:5186/`  (`npm run dev:admin`)
 
 ## Firebase
 
@@ -73,7 +76,7 @@ npm run dev:admin
 
 ```bash
 npm run build:portal   # → dist/         (portal)
-npm run build:admin    # → dist-admin/   (admin)
+npm run build:admin    # → dist-admin/   (admin, hash routing)
 npm run build:all      # dono ek saath
 ```
 
