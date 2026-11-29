@@ -24,6 +24,7 @@ export default function ComplaintForm({
   const [fileName, setFileName] = useState('');
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
+  const [savedLocally, setSavedLocally] = useState(false);
 
   const fileRef = useRef(null);
   const modalTimer = useRef(null);
@@ -81,7 +82,7 @@ export default function ComplaintForm({
 
     // 3 second loading animation
     setTimeout(async () => {
-      await addComplaint({
+      const result = await addComplaint({
         type,
         name: form.userName.trim(),
         mobile: form.mobile.trim(),
@@ -91,6 +92,8 @@ export default function ComplaintForm({
         message: showMessage ? form.message.trim() : '',
         image: imageData,
       });
+
+      setSavedLocally(result && result.savedTo === 'local');
 
       setLoading(false);
       setShowModal(true);
@@ -208,7 +211,11 @@ export default function ComplaintForm({
         <div className="modal-box" role="dialog" aria-labelledby="modalTitle">
           <div className="modal-check"><CheckCircle /></div>
           <h2 className="modal-title" id="modalTitle">Complaint Submitted Successfully</h2>
-          <p className="modal-text">{modalText}</p>
+          <p className="modal-text">
+            {savedLocally
+              ? 'Complaint saved on this device only — server se connection nahi bana. Admin panel me nahi dikhegi.'
+              : modalText}
+          </p>
         </div>
       </div>
     </section>
