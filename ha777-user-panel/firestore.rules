@@ -30,5 +30,10 @@ service cloud.firestore {
       // ---- Admin: status update / delete ----
       allow update, delete: if true;
     }
+
+    // ---- Archive: delete hui complaints ka backup ----
+    match /archive/{archivedId} {
+      allow read, create, update, delete: if true;
+    }
   }
 }

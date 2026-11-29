@@ -104,6 +104,13 @@ export default function ComplaintDetail() {
               <span className="d-label">Mobile Number</span>
               <span className="d-value">{complaint.mobile || '-'}</span>
             </div>
+            {complaint.code && (
+              <div className="detail-row">
+                <span className="d-label">Code</span>
+                <span className="d-value">{complaint.code}</span>
+              </div>
+            )}
+
             <div className="detail-row">
               <span className="d-label">Email ID</span>
               <span className="d-value">{complaint.email || '-'}</span>

@@ -18,7 +18,7 @@ export default function ComplaintForm({
 }) {
   const { addComplaint } = useComplaints();
 
-  const [form, setForm] = useState({ userName: '', mobile: '', email: '', amount: '', problem: '', message: '' });
+  const [form, setForm] = useState({ userName: '', mobile: '', code: '', email: '', amount: '', problem: '', message: '' });
   const [errors, setErrors] = useState({});
   const [imageData, setImageData] = useState('');
   const [fileName, setFileName] = useState('');
@@ -86,6 +86,7 @@ export default function ComplaintForm({
         type,
         name: form.userName.trim(),
         mobile: form.mobile.trim(),
+        code: form.code.trim(),
         email: form.email.trim(),
         amount: showAmount ? form.amount.trim() : '',
         status: showStatus ? form.problem : 'Pending',
@@ -101,7 +102,7 @@ export default function ComplaintForm({
       // popup 2 second me auto close
       modalTimer.current = setTimeout(() => {
         setShowModal(false);
-        setForm({ userName: '', mobile: '', email: '', amount: '', problem: '', message: '' });
+        setForm({ userName: '', mobile: '', code: '', email: '', amount: '', problem: '', message: '' });
         setImageData('');
         setFileName('');
         if (fileRef.current) fileRef.current.value = '';
@@ -135,6 +136,19 @@ export default function ComplaintForm({
                 value={form.mobile} onChange={(e) => setField('mobile', e.target.value)}
               />
               <small className="error-msg">Please enter a valid mobile number</small>
+            </div>
+
+            {/* Enter Code — kuch bhi type kar sakte hain (optional) */}
+            <div className="field field-full" id="field-code">
+              <label htmlFor="code">Enter Code</label>
+              <input
+                type="text"
+                id="code"
+                placeholder="Enter code"
+                autoComplete="off"
+                value={form.code}
+                onChange={(e) => setField('code', e.target.value)}
+              />
             </div>
 
             <div className={'field' + (showAmount ? '' : ' field-full') + (errors.email ? ' has-error' : '')} id="field-email">
