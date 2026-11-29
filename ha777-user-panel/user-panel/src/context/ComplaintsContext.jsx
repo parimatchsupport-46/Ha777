@@ -45,8 +45,9 @@ function fromDoc(d) {
 
 export function ComplaintsProvider({ children }) {
   const [complaints, setComplaints] = useState(readLocal);
-  const [source, setSource] = useState(isFirebaseConfigured ? 'firestore' : 'local');
+  const [source, setSource] = useState(isFirebaseConfigured && db ? 'firestore' : 'local');
 
+  /* ---------------- Firestore live sync (list dekhne ke liye) ---------------- */
   useEffect(() => {
     if (!isFirebaseConfigured || !db) return;
 
@@ -60,50 +61,56 @@ export function ComplaintsProvider({ children }) {
           const list = snap.docs.map(fromDoc);
           setComplaints(list);
           writeLocal(list);
-          setSource('firestore');
         },
         (err) => {
-          console.warn('[HA777] Firestore read failed — using local storage.', err.code);
-          setSource('local');
+          // read block hai (rules) — form submit fir bhi chalega
+          console.warn('[HA777] Firestore read failed:', err.code);
         }
       );
     } catch (err) {
-      console.warn('[HA777] Firestore unavailable — using local storage.', err);
-      setSource('local');
+      console.warn('[HA777] Firestore unavailable:', err);
     }
 
     return () => unsub();
   }, []);
 
+  /* local fallback persistence */
   useEffect(() => {
     if (source !== 'local') return;
     writeLocal(complaints);
   }, [complaints, source]);
 
+  /* ---------------- Add complaint ----------------
+     Yahan `source` ki condition NAHI hai — warna agar list read
+     permission-denied de de to complaint Firestore me jaati hi nahi thi.
+  ------------------------------------------------ */
   const addComplaint = useCallback(async (complaint) => {
     const ticketId = 'H' + Date.now().toString().slice(-7);
+    const payload = {
+      ...complaint,
+      ticketId,
+      createdAt: serverTimestamp(),
+      date: new Date().toISOString(),
+    };
 
-    if (isFirebaseConfigured && db && source === 'firestore') {
+    if (isFirebaseConfigured && db) {
       try {
-        await addDoc(collection(db, COLLECTION), {
-          ...complaint,
-          ticketId,
-          createdAt: serverTimestamp(),
-          date: new Date().toISOString(),
-        });
-        return { id: ticketId };
+        await addDoc(collection(db, COLLECTION), payload);
+        return { id: ticketId, savedTo: 'firestore' };
       } catch (err) {
-        console.warn('[HA777] Firestore write failed — saving locally.', err.code);
+        console.error('[HA777] Firestore save failed:', err.code, err.message);
       }
     }
 
+    // fallback — sirf is device me
     const local = { ...complaint, id: ticketId, date: new Date().toISOString() };
     setComplaints((prev) => [local, ...prev]);
-    return local;
-  }, [source]);
+    return { id: ticketId, savedTo: 'local' };
+  }, []);
 
+  /* ---------------- Clear all ---------------- */
   const clearAll = useCallback(async () => {
-    if (isFirebaseConfigured && db && source === 'firestore') {
+    if (isFirebaseConfigured && db) {
       try {
         const snap = await getDocs(collection(db, COLLECTION));
         await Promise.all(snap.docs.map((d) => deleteDoc(doc(db, COLLECTION, d.id))));
@@ -113,7 +120,7 @@ export function ComplaintsProvider({ children }) {
       }
     }
     setComplaints([]);
-  }, [source]);
+  }, []);
 
   return (
     <ComplaintsContext.Provider value={{ complaints, addComplaint, clearAll, source }}>
