@@ -16,6 +16,14 @@ const TodayIcon = () => (
   </svg>
 );
 
+const TrashIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M4 7h16M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+    <path d="M6.5 7l.9 12.2A1.8 1.8 0 0 0 9.2 21h5.6a1.8 1.8 0 0 0 1.8-1.8L17.5 7" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+    <path d="M10.5 11v6M13.5 11v6" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+  </svg>
+);
+
 const ViewIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
@@ -40,8 +48,31 @@ function formatDate(iso) {
 }
 
 export default function Dashboard() {
-  const { complaints, loading, error } = useAdminComplaints();
+  const { complaints, loading, error, deleteComplaint } = useAdminComplaints();
   const [filter, setFilter] = useState('');
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
+  const confirmDelete = async () => {
+    if (!pendingDelete || deleting) return;
+    setDeleting(true);
+    setDeleteError('');
+
+    try {
+      await deleteComplaint(pendingDelete);
+      setPendingDelete(null);
+    } catch (err) {
+      console.warn(err);
+      setDeleteError(
+        err && err.code === 'permission-denied'
+          ? 'Delete failed — Firestore rules me delete allow karna hoga.'
+          : 'Delete failed — please try again.'
+      );
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const todayCount = useMemo(
     () => complaints.filter((c) => isToday(c.date)).length,
@@ -121,10 +152,22 @@ export default function Dashboard() {
                     </span>
                   </td>
                   <td className="col-action">
-                    <Link className="btn-view" to={'/complaint/' + encodeURIComponent(c.id)}>
-                      <ViewIcon />
-                      View
-                    </Link>
+                    <div className="row-actions">
+                      <Link className="btn-view" to={'/complaint/' + encodeURIComponent(c.id)}>
+                        <ViewIcon />
+                        View
+                      </Link>
+
+                      <button
+                        type="button"
+                        className="btn-delete"
+                        title="Delete complaint"
+                        onClick={() => { setDeleteError(''); setPendingDelete(c); }}
+                      >
+                        <TrashIcon />
+                        Delete
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -142,6 +185,32 @@ export default function Dashboard() {
           <div className="demo-note error-note">{error}</div>
         )}
       </section>
+
+      {pendingDelete && (
+        <div className="confirm-overlay" onClick={() => !deleting && setPendingDelete(null)}>
+          <div className="confirm-box" onClick={(e) => e.stopPropagation()}>
+            <div className="confirm-icon"><TrashIcon /></div>
+            <h3 className="confirm-title">Delete this complaint?</h3>
+            <p className="confirm-text">
+              <strong>#{pendingDelete.id}</strong> — {pendingDelete.name}<br />
+              Complaint delete ho jayegi aur <strong>Archive</strong> page me backup ke roop me chali jayegi.
+            </p>
+
+            {deleteError && (
+              <p style={{ fontSize: 12.5, color: 'var(--red)', marginBottom: 12 }}>{deleteError}</p>
+            )}
+
+            <div className="confirm-actions">
+              <button type="button" className="btn-cancel" onClick={() => setPendingDelete(null)} disabled={deleting}>
+                Cancel
+              </button>
+              <button type="button" className="btn-confirm-delete" onClick={confirmDelete} disabled={deleting}>
+                {deleting ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

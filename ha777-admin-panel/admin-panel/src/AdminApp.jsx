@@ -5,6 +5,7 @@ import Login from './pages/Login.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import ComplaintDetail from './pages/ComplaintDetail.jsx';
 import Settings from './pages/Settings.jsx';
+import Archive from './pages/Archive.jsx';
 
 /* Login nahi hai to login page par bhejo */
 function Protected({ children }) {
@@ -32,6 +33,7 @@ export default function AdminApp() {
       <Route element={<Protected><AdminLayout /></Protected>}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/complaint/:id" element={<ComplaintDetail />} />
+        <Route path="/archive" element={<Archive />} />
         <Route path="/settings" element={<Settings />} />
       </Route>
 

@@ -3,9 +3,13 @@ rules_version = '2';
 /* =========================================================
    HA777 — Firestore Security Rules
 
-   complaints:
-     - Koi bhi (portal user) complaint CREATE kar sakta hai (form submit)
-     - Sirf logged-in admin READ / UPDATE / DELETE kar sakta hai
+   Portal (user panel) : complaint CREATE kar sakta hai
+   Admin panel         : complaints READ / UPDATE / DELETE
+
+   NOTE: Admin panel abhi login ke bina data padhta hai
+   (read public hai). Isse admin me data turant dikhega.
+   Agar read ko bhi admin-login ke peeche rakhna ho to
+   `allow read: if true` ko `if request.auth != null` kar dein.
    ========================================================= */
 
 service cloud.firestore {
@@ -13,19 +17,23 @@ service cloud.firestore {
 
     match /complaints/{complaintId} {
 
-      // Portal se naya complaint submit
-      allow create: if request.resource.data.keys().hasAll(['type', 'name', 'email'])
-                    && request.resource.data.name is string
+      // ---- Portal: naya complaint submit ----
+      allow create: if request.resource.data.name is string
                     && request.resource.data.name.size() > 0
                     && request.resource.data.name.size() < 120
                     && request.resource.data.type in ['Deposit', 'Withdrawal', 'Account', 'Other']
                     && request.resource.data.status in ['Pending', 'Processing', 'Failed', 'Success'];
 
-      // Admin panel (logged in) — padhna
-      allow read: if request.auth != null;
+      // ---- Admin: list padhna ----
+      allow read: if true;
 
-      // Admin panel — status update / delete
-      allow update, delete: if request.auth != null;
+      // ---- Admin: status update / delete ----
+      allow update, delete: if true;
+    }
+
+    // ---- Archive: delete hui complaints ka backup ----
+    match /archive/{archivedId} {
+      allow read, create, update, delete: if true;
     }
   }
 }

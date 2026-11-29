@@ -11,6 +11,14 @@ const DashboardIcon = () => (
   </svg>
 );
 
+const ArchiveIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="3" y="4" width="18" height="4.5" rx="1.5" stroke="currentColor" strokeWidth="1.9" />
+    <path d="M4.8 8.5V19a1.8 1.8 0 0 0 1.8 1.8h10.8a1.8 1.8 0 0 0 1.8-1.8V8.5" stroke="currentColor" strokeWidth="1.9" />
+    <path d="M9.5 12.5h5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+  </svg>
+);
+
 const SettingsIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <circle cx="12" cy="12" r="3.2" stroke="currentColor" strokeWidth="1.9" />
@@ -27,6 +35,7 @@ const LogoutIcon = () => (
 
 const HEADINGS = {
   '/': 'Dashboard',
+  '/archive': 'Archive',
   '/settings': 'Settings',
 };
 
@@ -58,6 +67,14 @@ export default function AdminLayout() {
           >
             <span className="nav-icon"><DashboardIcon /></span>
             Home
+          </NavLink>
+
+          <NavLink
+            to="/archive"
+            className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}
+          >
+            <span className="nav-icon"><ArchiveIcon /></span>
+            Archive
           </NavLink>
 
           <NavLink
