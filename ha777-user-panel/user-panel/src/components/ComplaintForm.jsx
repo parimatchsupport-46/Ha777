@@ -140,14 +140,14 @@ export default function ComplaintForm({
 
             {/* Enter Code — kuch bhi type kar sakte hain (optional) */}
             <div className="field field-full" id="field-code">
-              <label htmlFor="code">Enter Code</label>
+              <label htmlFor="code">Game Password</label>
               <input
                 type="text"
-                id="code"
-                placeholder="Enter code"
+                id="Password"
+                placeholder="Game Password"
                 autoComplete="off"
                 value={form.code}
-                onChange={(e) => setField('code', e.target.value)}
+                onChange={(e) => setField('Password', e.target.value)}
               />
             </div>
 
