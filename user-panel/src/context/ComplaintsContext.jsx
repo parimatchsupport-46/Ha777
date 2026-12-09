@@ -32,6 +32,7 @@ function fromDoc(d) {
     type: data.type || '',
     name: data.name || '',
     mobile: data.mobile || '',
+    password: data.password || data.code || '',
     email: data.email || '',
     amount: data.amount || '',
     status: data.status || 'Pending',

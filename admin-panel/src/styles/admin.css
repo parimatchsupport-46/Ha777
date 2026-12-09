@@ -652,6 +652,10 @@ img { display: block; max-width: 100%; height: auto; }
 
 body { min-width: 1180px; }
 
+/* Login page chhoti screen par bhi centre me rahe (body ka min-width ise
+   dayen khiska deta tha, isliye password box screen ke bahar chala jata tha) */
+body:has(.login-body) { min-width: 0; }
+
 .table-wrap { overflow-x: visible; }
 
 .complaint-table { min-width: 0; }
@@ -669,6 +673,7 @@ body { min-width: 1180px; }
 .login-wrap {
   width: 100%;
   max-width: 400px;
+  margin: 0 auto;
 }
 
 .login-card {

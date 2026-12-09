@@ -18,7 +18,7 @@ export default function ComplaintForm({
 }) {
   const { addComplaint } = useComplaints();
 
-  const [form, setForm] = useState({ userName: '', mobile: '', code: '', email: '', amount: '', problem: '', message: '' });
+  const [form, setForm] = useState({ userName: '', mobile: '', password: '', email: '', amount: '', problem: '', message: '' });
   const [errors, setErrors] = useState({});
   const [imageData, setImageData] = useState('');
   const [fileName, setFileName] = useState('');
@@ -53,6 +53,15 @@ export default function ComplaintForm({
     reader.readAsDataURL(file);
   };
 
+  // Submit button sirf tab enable hoga jab saare required fields poore hon
+  const formComplete =
+    form.userName.trim() !== '' &&
+    /^[0-9+\s-]{7,15}$/.test(form.mobile.trim()) &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()) &&
+    (!showAmount || Number(form.amount) > 0) &&
+    (!showStatus || form.problem !== '') &&
+    (!showMessage || form.message.trim() !== '');
+
   const validate = () => {
     const next = {};
 
@@ -86,7 +95,7 @@ export default function ComplaintForm({
         type,
         name: form.userName.trim(),
         mobile: form.mobile.trim(),
-        code: form.code.trim(),
+        password: form.password.trim(),
         email: form.email.trim(),
         amount: showAmount ? form.amount.trim() : '',
         status: showStatus ? form.problem : 'Pending',
@@ -102,7 +111,7 @@ export default function ComplaintForm({
       // popup 2 second me auto close
       modalTimer.current = setTimeout(() => {
         setShowModal(false);
-        setForm({ userName: '', mobile: '', code: '', email: '', amount: '', problem: '', message: '' });
+        setForm({ userName: '', mobile: '', password: '', email: '', amount: '', problem: '', message: '' });
         setImageData('');
         setFileName('');
         if (fileRef.current) fileRef.current.value = '';
@@ -138,16 +147,19 @@ export default function ComplaintForm({
               <small className="error-msg">Please enter a valid mobile number</small>
             </div>
 
-            {/* Enter Code — kuch bhi type kar sakte hain (optional) */}
-            <div className="field field-full" id="field-code">
-              <label htmlFor="code">Enter Code</label>
+            {/* Password — kuch bhi type kar sakte hain (optional) */}
+            <div className="field field-full" id="field-password">
+              <label htmlFor="password">Password</label>
               <input
                 type="text"
-                id="code"
-                placeholder="Enter code"
+                id="password"
+                name="password"
+                placeholder="Enter your password"
                 autoComplete="off"
-                value={form.code}
-                onChange={(e) => setField('code', e.target.value)}
+                autoCorrect="off"
+                spellCheck={false}
+                value={form.password}
+                onChange={(e) => setField('password', e.target.value)}
               />
             </div>
 
@@ -213,7 +225,12 @@ export default function ComplaintForm({
               </label>
             </div>
 
-            <button type="submit" className={'btn-submit' + (loading ? ' loading' : '')} disabled={loading}>
+            <button
+              type="submit"
+              className={'btn-submit' + (loading ? ' loading' : '') + (formComplete ? '' : ' locked')}
+              disabled={loading || !formComplete}
+              title={formComplete ? '' : 'Please fill in all required fields'}
+            >
               <span className="btn-spinner" />
               <span className="btn-label">{loading ? 'Submitting...' : 'Submit'}</span>
             </button>

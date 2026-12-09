@@ -389,6 +389,17 @@ body.menu-open .side-menu { transform: translateX(0); }
 .btn-submit:hover:not(.loading) { filter: brightness(1.06); box-shadow: 0 11px 26px rgba(18, 138, 43, .36); transform: translateY(-1px); }
 .btn-submit.loading { cursor: progress; filter: saturate(.9); }
 
+/* Fields complete hone tak button locked (grey) */
+.btn-submit:disabled,
+.btn-submit.locked {
+  cursor: not-allowed;
+  background: #c7d2cb;
+  color: #f4f7f5;
+  box-shadow: none;
+  transform: none;
+  filter: none;
+}
+
 .btn-spinner {
   display: none; width: 18px; height: 18px;
   border: 2.5px solid rgba(255, 255, 255, .35); border-top-color: #fff;
