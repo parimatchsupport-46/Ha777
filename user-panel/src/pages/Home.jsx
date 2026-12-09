@@ -2,13 +2,14 @@ import { useNavigate } from 'react-router-dom';
 import banner from '../assets/banner.png';
 import Accordion from '../components/Accordion.jsx';
 import { FAQ_ITEMS } from '../data/faq.js';
-import { DepositIcon, WithdrawalIcon, AccountIcon, OtherIcon } from '../components/Icons.jsx';
+import { DepositIcon, WithdrawalIcon, AccountIcon, OtherIcon, LiveChatIcon } from '../components/Icons.jsx';
 
 const OPTIONS = [
   { key: 'deposit', title: 'Deposit Problem', icon: <DepositIcon />, path: '/complaint/deposit' },
   { key: 'withdrawal', title: 'Withdrawal Problem', icon: <WithdrawalIcon />, path: '/complaint/withdrawal' },
   { key: 'account', title: 'Account Problem', icon: <AccountIcon />, path: '/complaint/account' },
   { key: 'other', title: 'Other Requests', icon: <OtherIcon />, path: null },
+  { key: 'livechat', title: 'Live Chat', icon: <LiveChatIcon />, path: '/live-chat' },
 ];
 
 export default function Home() {

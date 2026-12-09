@@ -589,6 +589,27 @@ img { display: block; max-width: 100%; height: auto; }
   box-shadow: 0 0 0 3px rgba(29, 78, 216, .12);
 }
 
+.s-hint {
+  display: block;
+  margin-top: 8px;
+  font-size: 12.2px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.s-msg {
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 13px;
+  border-radius: 9px;
+}
+
+.s-msg.ok { color: var(--green); background: var(--green-light); border: 1px solid #bfe4c6; }
+.s-msg.err { color: var(--red); background: var(--red-light); border: 1px solid #f3c7c3; }
+
+.btn-save.saving { cursor: progress; opacity: .8; }
+
 .toggle-row {
   display: flex;
   align-items: center;
