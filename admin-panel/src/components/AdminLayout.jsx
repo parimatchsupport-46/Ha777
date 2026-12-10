@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 const logo = '/logo.png';
 import { useAdminAuth } from '../context/AdminAuthContext.jsx';
@@ -42,6 +43,16 @@ const HEADINGS = {
 export default function AdminLayout() {
   const { user, logout } = useAdminAuth();
   const { pathname } = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  /* page change hone par mobile drawer band */
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
+
+  /* drawer open hone par scroll lock */
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [menuOpen]);
 
   const heading = pathname.startsWith('/complaint') ? 'Complaint Detail' : HEADINGS[pathname] || 'Dashboard';
 
@@ -51,7 +62,7 @@ export default function AdminLayout() {
 
   return (
     <>
-      <aside className="sidebar">
+      <aside className={'sidebar' + (menuOpen ? ' open' : '')}>
         <div className="sidebar-brand">
           <img src={logo} alt="HA777" className="brand-logo" />
           <span className="brand-tag">Admin</span>
@@ -96,8 +107,22 @@ export default function AdminLayout() {
         </div>
       </aside>
 
+      {menuOpen && (
+        <div className="sidebar-overlay" onClick={() => setMenuOpen(false)} aria-hidden="true" />
+      )}
+
       <div className="main-wrap">
         <header className="topbar">
+          <button
+            type="button"
+            className={'menu-toggle' + (menuOpen ? ' is-open' : '')}
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label="Toggle menu"
+            aria-expanded={menuOpen}
+          >
+            <span /><span /><span />
+          </button>
+
           <h1 className="page-heading">{heading}</h1>
         </header>
 

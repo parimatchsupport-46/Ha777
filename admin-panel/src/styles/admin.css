@@ -36,7 +36,7 @@
 
 body {
   font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  min-width: 1180px;
+  min-width: 0;
   background: var(--bg);
   color: var(--ink);
   line-height: 1.5;
@@ -58,6 +58,14 @@ img { display: block; max-width: 100%; height: auto; }
   flex-direction: column;
   z-index: 60;
   transition: transform .28s ease;
+}
+
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, .45);
+  backdrop-filter: blur(2px);
+  z-index: 55;
 }
 
 .sidebar-brand {
@@ -657,29 +665,15 @@ img { display: block; max-width: 100%; height: auto; }
 .switch input:checked + .slider { background: var(--green); }
 .switch input:checked + .slider::before { transform: translateX(20px); }
 
-/* ================= DESKTOP ONLY ================= */
-/* Admin panel sirf desktop ke liye hai */
+/* ================= LAYOUT BASE ================= */
+/* Admin panel desktop + mobile dono par chalta hai.
+   Chhoti screen ke rules file ke end me (RESPONSIVE section). */
 
-.menu-toggle { display: none !important; }
+.menu-toggle { display: none; }
 
-.sidebar {
-  transform: none !important;
-  box-shadow: none !important;
-}
+.table-wrap { overflow-x: auto; }
 
-.main-wrap {
-  margin-left: var(--sidebar-w);
-}
-
-body { min-width: 1180px; }
-
-/* Login page chhoti screen par bhi centre me rahe (body ka min-width ise
-   dayen khiska deta tha, isliye password box screen ke bahar chala jata tha) */
-body:has(.login-body) { min-width: 0; }
-
-.table-wrap { overflow-x: visible; }
-
-.complaint-table { min-width: 0; }
+.complaint-table { min-width: 640px; }
 
 /* ================= LOGIN PAGE ================= */
 .login-body {
@@ -1087,3 +1081,181 @@ body:has(.login-body) { min-width: 0; }
 }
 
 .btn-confirm-delete:hover { filter: brightness(1.07); }
+
+/* =========================================================
+   RESPONSIVE — Mobile / Tablet
+   Desktop layout jaisa hi feel, chhoti screen ke liye adapt
+   ========================================================= */
+
+/* ---------- TABLET (<= 1024px) ---------- */
+@media (max-width: 1024px) {
+  .sidebar { transform: translateX(-100%); box-shadow: 0 0 40px rgba(15, 23, 42, .3); }
+  .sidebar.open { transform: translateX(0); }
+
+  .main-wrap { margin-left: 0; }
+
+  .menu-toggle { display: flex; }
+
+  .topbar { padding: 12px 16px; gap: 12px; }
+  .page-heading { font-size: 17px; }
+
+  .content { padding: 18px 16px 40px; }
+
+  .detail-grid { grid-template-columns: 1fr; }
+  .settings-grid { grid-template-columns: 1fr; }
+  .complaint-table { min-width: 560px; }
+}
+
+/* ---------- MOBILE (<= 720px) ---------- */
+@media (max-width: 720px) {
+  .topbar {
+    padding: 10px 14px;
+    min-height: 58px;
+  }
+
+  .menu-toggle {
+    width: 40px; height: 40px;
+    padding: 0 9px;
+    gap: 5px;
+    flex: 0 0 auto;
+  }
+
+  .menu-toggle span { height: 2.5px; transition: transform .2s ease, opacity .2s ease; }
+  .menu-toggle.is-open span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+  .menu-toggle.is-open span:nth-child(2) { opacity: 0; }
+  .menu-toggle.is-open span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+  .page-heading { font-size: 16px; }
+
+  .content { padding: 14px 14px 36px; }
+
+  /* stats — 2 columns compact */
+  .stats-grid { gap: 12px; margin-bottom: 16px; }
+  .stat-card { padding: 14px 14px; gap: 12px; border-radius: 12px; }
+  .stat-icon { width: 42px; height: 42px; border-radius: 10px; }
+  .stat-icon svg { width: 20px; height: 20px; }
+  .stat-label { font-size: 10.5px; letter-spacing: .2px; }
+  .stat-value { font-size: 22px; }
+
+  /* panel head */
+  .panel { border-radius: 12px; }
+  .panel-head { padding: 14px; gap: 10px; }
+  .panel-title { font-size: 15px; }
+  .filter-select { width: 100%; font-size: 13px; padding: 10px 12px; }
+  .filter-wrap { width: 100%; }
+
+  /* ---------- TABLES -> CARDS ---------- */
+  .table-wrap { overflow-x: visible; }
+
+  .complaint-table { min-width: 0; display: block; }
+  .complaint-table thead { display: none; }
+  .complaint-table tbody { display: block; }
+
+  .complaint-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 10px;
+    align-items: center;
+    padding: 13px 14px;
+    border-bottom: 1px solid #eef1f6;
+    position: relative;
+  }
+
+  .complaint-table tbody tr:last-child { border-bottom: none; }
+  .complaint-table tbody tr:hover { background: #f9fbff; }
+
+  .complaint-table tbody td {
+    display: block;
+    padding: 0;
+    border-bottom: none;
+    font-size: 14px;
+  }
+
+  /* user cell full width */
+  .complaint-table tbody td:nth-child(1) { grid-column: 1 / -1; margin-bottom: 8px; }
+  .complaint-table tbody td:nth-child(2) { grid-column: 1; font-size: 12.5px; color: var(--muted); }
+  .complaint-table tbody td:nth-child(3) { grid-column: 2; justify-self: end; }
+
+  .complaint-table tbody td.col-action {
+    grid-column: 1 / -1;
+    margin-top: 12px;
+  }
+
+  .user-cell { gap: 10px; }
+  .avatar { width: 34px; height: 34px; font-size: 13.5px; }
+  .user-name { font-size: 14.5px; font-weight: 700; }
+
+  .row-actions { display: flex; gap: 8px; }
+  .row-actions .btn-view,
+  .row-actions .btn-delete,
+  .row-actions .btn-restore {
+    flex: 1;
+    justify-content: center;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .table-empty { padding: 26px 16px; font-size: 13.5px; }
+
+  /* detail page */
+  .back-link { font-size: 13px; margin-bottom: 12px; }
+  .detail-card { border-radius: 12px; }
+  .detail-card-head { padding: 13px 14px; }
+  .detail-card-body { padding: 4px 14px 14px; }
+  .detail-ticket { font-size: 13px; }
+  .status-pill { font-size: 11px; padding: 5px 10px; }
+
+  .detail-row {
+    flex-direction: column;
+    gap: 3px;
+    padding: 11px 0;
+  }
+  .detail-row .d-label { font-size: 11.5px; }
+  .detail-row .d-value { font-size: 14px; word-break: break-word; }
+
+  .detail-image-placeholder { padding: 22px 12px; font-size: 13px; }
+
+  /* settings */
+  .settings-grid { gap: 14px; }
+  .settings-card { padding: 16px 15px 18px; border-radius: 12px; }
+  .settings-card h2 { font-size: 14.5px; padding-bottom: 10px; margin-bottom: 13px; }
+  .s-field label { font-size: 12.5px; }
+  .s-field input[type="text"],
+  .s-field input[type="email"],
+  .s-field input[type="number"] { font-size: 16px; padding: 12px 12px; }
+
+  .btn-save {
+    width: 100%;
+    max-width: 100% !important;
+    font-size: 14.5px;
+    padding: 13px 18px;
+  }
+
+  /* archive note */
+  .archive-note { font-size: 12.5px; padding: 11px 13px; margin-bottom: 14px; line-height: 1.55; }
+
+  /* confirm modal */
+  .confirm-box { padding: 22px 18px 20px; border-radius: 14px; }
+  .confirm-title { font-size: 16px; }
+  .confirm-actions { flex-direction: column-reverse; }
+  .confirm-actions button { width: 100%; padding: 13px 16px; }
+
+  /* login page */
+  .login-body { padding: 22px 16px; }
+  .login-card { padding: 26px 20px 22px; border-radius: 16px; }
+  .login-title { font-size: 20px; }
+  .login-field input { font-size: 16px; padding: 13px 12px; }
+  .btn-login { padding: 14px 20px; font-size: 15.5px; }
+
+  /* auth loading */
+  .auth-loading { font-size: 14px; }
+}
+
+/* ---------- CHHOTI MOBILE (<= 380px) ---------- */
+@media (max-width: 380px) {
+  .stats-grid { grid-template-columns: 1fr; }
+  .stat-card { padding: 12px 13px; }
+  .content { padding: 12px 12px 32px; }
+  .page-heading { font-size: 15px; }
+  .login-card { padding: 22px 16px 20px; }
+}
